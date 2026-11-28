@@ -239,7 +239,7 @@ public partial class MonsterNodeCs : TextureButton
         if (xpChance == 1) { _rewardXp = HelpCs.Instance.Rng.RandiRange(Monster.Xp.X, Monster.Xp.Y); }
 
         // Item Drop - 80% nothing
-        long itemChance = HelpCs.Instance.RandWeight([2, 8]);
+        long itemChance = HelpCs.Instance.RandWeight([2, 8]); // Original: [8, 2]
         long itemIndex;
         if (itemChance == 1) 
         {
