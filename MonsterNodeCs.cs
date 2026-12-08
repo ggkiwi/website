@@ -137,7 +137,9 @@ public partial class MonsterNodeCs : TextureButton
         _animationPlayerMovement = GetNode<AnimationPlayer>("AnimationPlayerMovement");
         _labelNumber = GetNode<TweenLabelNumberCs>("LabelNumber");
         _sprite2D = GetNode<Sprite2D>("Sprite2D");
-        _hitMarker = GetNode<HitMarkerCs>("HitMarker");
+        _hitMarker = GetNode<HitMarkerCs>("HitMarkerCs");
+
+        ZIndex = 2;
     }
 
     public async Task Initialize()
@@ -181,7 +183,7 @@ public partial class MonsterNodeCs : TextureButton
         _animationPlayerMovement.Play(HelpCs.Instance.DamageDirectionDict[oppVect]);
 
         await ToSignal(_animationPlayerMovement, AnimationPlayer.SignalName.AnimationFinished);
-        _facingDirection = oppVect;
+        FacingDirection = oppVect;
     }
 
     public void SetMonsterNumber(int amount, int type)
@@ -239,12 +241,12 @@ public partial class MonsterNodeCs : TextureButton
         if (xpChance == 1) { _rewardXp = HelpCs.Instance.Rng.RandiRange(Monster.Xp.X, Monster.Xp.Y); }
 
         // Item Drop - 80% nothing
-        long itemChance = HelpCs.Instance.RandWeight([2, 8]); // Original: [8, 2]
+        long itemChance = HelpCs.Instance.RandWeight([2, 8]);
         long itemIndex;
         if (itemChance == 1) 
         {
-            itemIndex = HelpCs.Instance.RandWeight(Monster.Loot.Values.ToArray()); 
-            _rewardItem = Monster.Loot.Keys.ToArray()[itemIndex];
+            itemIndex = HelpCs.Instance.RandWeight(Monster.Loot.Values.ToArray()); // implementation?
+            _rewardItem = Monster.Loot.Keys.ToArray()[itemIndex]; // dictionary implementation?
         }
 
         // Job Xp gain - 100% (no drops though)
@@ -256,7 +258,7 @@ public partial class MonsterNodeCs : TextureButton
         if (_rewardGold != 0) { DataCs.Instance.EmitSignal(DataCs.SignalName.SpawnDungeonGold, GridPosition, _rewardGold); }
         if (_rewardXp != 0) { DataCs.Instance.EmitSignal(DataCs.SignalName.SpawnDungeonXp, GridPosition, _rewardXp); }
 
-        Data.Instance.PR.EmitSignal(PRes.SignalName.RewardsSpawned);
+        DataCs.Instance.PR.EmitSignal(PRes.SignalName.RewardsSpawned);
     }
 
 }
