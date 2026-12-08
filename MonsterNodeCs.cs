@@ -92,7 +92,7 @@ public partial class MonsterNodeCs : TextureButton
         set
         {
             _monster = value;
-            _ = Initialize();
+            Initialize().TryAndCatch();
         }
     }
 
@@ -113,12 +113,12 @@ public partial class MonsterNodeCs : TextureButton
 
             int current = _hp;
             SetMonsterNumber(current - value, 0);
-            _ = PlayDamageAnim();
+            PlayDamageAnim().TryAndCatch();
             ShowHitMarker();
 
             if (value < 0) { value = 0; }
             _hp = value;
-            if (_hp == 0) { _ = Death(); }
+            if (_hp == 0) { Death().TryAndCatch(); }
         }
     }
 
@@ -192,7 +192,7 @@ public partial class MonsterNodeCs : TextureButton
         
         newLabel.Text = $"{amount}";
         newLabel.ChangeColor(type);
-        _ = newLabel.UpwardsTween();
+        newLabel.UpwardsTween().TryAndCatch();
     }
 
     public void ShowHitMarker()
@@ -200,7 +200,7 @@ public partial class MonsterNodeCs : TextureButton
         HitMarkerCs newHitmark = (HitMarkerCs)_hitMarker.Duplicate();
 
         AddChild(newHitmark);
-        _ = newHitmark.Initialize();
+        newHitmark.Initialize().TryAndCatch();
     }
 
     public async Task Death()
@@ -208,7 +208,7 @@ public partial class MonsterNodeCs : TextureButton
         RequestRewards();
 
         RemoveFromGroup("monsters");
-        EmitSignal(DataCs.SignalName.MonsterDied);
+        DataCs.Instance.EmitSignal(DataCs.SignalName.MonsterDied);
 
         await FadeOuTw(this, 0.5, 0.5);
         QueueFree();
@@ -243,8 +243,8 @@ public partial class MonsterNodeCs : TextureButton
         long itemIndex;
         if (itemChance == 1) 
         {
-            itemIndex = HelpCs.Instance.RandWeight(Monster.Loot.Values.ToArray()); // Do this again, HOly
-            _rewardItem = Monster.Loot.Keys.ToArray()[itemIndex]; // Need to refigure out the dictionary implementation
+            itemIndex = HelpCs.Instance.RandWeight(Monster.Loot.Values.ToArray()); 
+            _rewardItem = Monster.Loot.Keys.ToArray()[itemIndex];
         }
 
         // Job Xp gain - 100% (no drops though)
@@ -252,11 +252,11 @@ public partial class MonsterNodeCs : TextureButton
 
     public void RequestRewards()
     {
-        if (_rewardItem != null) { EmitSignal(DataCs.SignalName.SpawnDungeonItem, GridPosition, _rewardItem); }
-        if (_rewardGold != 0) { EmitSignal(DataCs.SignalName.SpawnDungeonGold, GridPosition, _rewardGold); }
-        if (_rewardXp != 0) { EmitSignal(DataCs.SignalName.SpawnDungeonXp, GridPosition, _rewardXp); }
+        if (_rewardItem != null) { DataCs.Instance.EmitSignal(DataCs.SignalName.SpawnDungeonItem, GridPosition, _rewardItem); }
+        if (_rewardGold != 0) { DataCs.Instance.EmitSignal(DataCs.SignalName.SpawnDungeonGold, GridPosition, _rewardGold); }
+        if (_rewardXp != 0) { DataCs.Instance.EmitSignal(DataCs.SignalName.SpawnDungeonXp, GridPosition, _rewardXp); }
 
-        EmitSignal(PRes.SignalName.RewardsSpawned);
+        Data.Instance.PR.EmitSignal(PRes.SignalName.RewardsSpawned);
     }
 
 }
